@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Model;
+namespace Vesselind\WorkingDaysCalculator\Model;
 
 use Carbon\CarbonImmutable;
-use WorkingDays\Exception\InvalidDateRangeException;
+use Vesselind\WorkingDaysCalculator\Exception\InvalidDateRangeException;
 
-final class WorkPeriod
+final readonly class WorkPeriod
 {
     public function __construct(
-        public readonly CarbonImmutable $startDate,
-        public readonly CarbonImmutable $endDate,
+        public CarbonImmutable $startDate,
+        public CarbonImmutable $endDate,
     ) {
         if ($endDate->lt($startDate)) {
             throw new InvalidDateRangeException(

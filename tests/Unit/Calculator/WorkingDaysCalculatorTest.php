@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Tests\Unit\Calculator;
+namespace Vesselind\WorkingDaysCalculator\Tests\Unit\Calculator;
 
 use PHPUnit\Framework\TestCase;
-use WorkingDays\Calculator\WorkingDaysCalculator;
-use WorkingDays\Model\HolidayType;
-use WorkingDays\Model\WorkPeriod;
+use Vesselind\WorkingDaysCalculator\Calculator\WorkingDaysCalculator;
+use Vesselind\WorkingDaysCalculator\Model\HolidayType;
+use Vesselind\WorkingDaysCalculator\Model\WorkPeriod;
 
 class WorkingDaysCalculatorTest extends TestCase
 {
@@ -23,7 +23,8 @@ class WorkingDaysCalculatorTest extends TestCase
     public function testWorkingDaysInMonth2025January(): void
     {
         $result = $this->calculator->workingDaysInMonth(2025, 1);
-        $this->assertSame(23, $result->workingDays);
+        // Jan 1, 2025 = Wednesday; 8 weekends; 1 non-wknd holiday (Jan 1)
+        $this->assertSame(22, $result->workingDays);
     }
 
     public function testWorkingDaysInMonth2026May(): void
@@ -46,8 +47,8 @@ class WorkingDaysCalculatorTest extends TestCase
     public function testWorkingDaysInYear2025(): void
     {
         $result = $this->calculator->workingDaysInYear(2025);
-        // Sum of all months' working days
-        $expectedTotal = 23 + 20 + 20 + 22 + 20 + 21 + 23 + 21 + 22 + 23 + 19 + 22; // = 256
+        // Sum: 22+20+20+20+19+21+23+21+20+23+19+20 = 248
+        $expectedTotal = 22 + 20 + 20 + 20 + 19 + 21 + 23 + 21 + 20 + 23 + 19 + 20;
         $this->assertSame($expectedTotal, $result->workingDays);
     }
 
@@ -58,7 +59,8 @@ class WorkingDaysCalculatorTest extends TestCase
             new \Carbon\CarbonImmutable('2025-01-31')
         );
         $result = $this->calculator->workingDaysInPeriod($period);
-        $this->assertSame(23, $result->workingDays);
+        // Jan 2025: 22 working days (Jan 1=Wed is a holiday; 8 weekends)
+        $this->assertSame(22, $result->workingDays);
     }
 
     public function testHolidaysInPeriodReturnsHolidayObjects(): void
@@ -69,7 +71,7 @@ class WorkingDaysCalculatorTest extends TestCase
         $this->assertIsArray($holidays);
         $this->assertNotEmpty($holidays);
         foreach ($holidays as $holiday) {
-            $this->assertInstanceOf(\WorkingDays\Model\Holiday::class, $holiday);
+            $this->assertInstanceOf(\Vesselind\WorkingDaysCalculator\Model\Holiday::class, $holiday);
         }
     }
 
@@ -102,8 +104,8 @@ class WorkingDaysCalculatorTest extends TestCase
     public function testWorkingHoursInMonth2025January(): void
     {
         $result = $this->calculator->workingHoursInMonth(2025, 1);
-        // 23 days × 8 hours = 184
-        $this->assertSame(184, $result->totalWorkingHours);
+        // 22 days × 8 hours = 176
+        $this->assertSame(22 * 8, $result->totalWorkingHours);
     }
 
     public function testWorkingHoursInYear2025(): void
@@ -115,9 +117,9 @@ class WorkingDaysCalculatorTest extends TestCase
 
     public function testWorkingHoursInPeriodWithCustomHoursPerDay(): void
     {
-        $period = WorkPeriod::forMonth(2025, 1); // 23 working days
+        $period = WorkPeriod::forMonth(2025, 1); // 22 working days
         $result = $this->calculator->workingHoursInPeriod($period, 6);
-        $this->assertSame(23 * 6, $result->totalWorkingHours);
+        $this->assertSame(22 * 6, $result->totalWorkingHours);
         $this->assertSame(6, $result->hoursPerDay);
     }
 

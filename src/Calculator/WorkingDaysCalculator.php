@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Calculator;
+namespace Vesselind\WorkingDaysCalculator\Calculator;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
-use WorkingDays\Model\Holiday;
-use WorkingDays\Model\WorkPeriod;
-use WorkingDays\Model\WorkingDaysResult;
-use WorkingDays\Model\WorkingHoursResult;
-use WorkingDays\Resolver\CompensationDayResolver;
-use WorkingDays\Resolver\HolidayResolver;
+use Vesselind\WorkingDaysCalculator\Model\Holiday;
+use Vesselind\WorkingDaysCalculator\Model\WorkPeriod;
+use Vesselind\WorkingDaysCalculator\Model\WorkingDaysResult;
+use Vesselind\WorkingDaysCalculator\Model\WorkingHoursResult;
+use Vesselind\WorkingDaysCalculator\Resolver\CompensationDayResolver;
+use Vesselind\WorkingDaysCalculator\Resolver\HolidayResolver;
 
 /**
  * Main entry point for all Bulgarian working-day and working-hours calculations.

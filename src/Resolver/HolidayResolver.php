@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Resolver;
+namespace Vesselind\WorkingDaysCalculator\Resolver;
 
 use Carbon\CarbonImmutable;
-use WorkingDays\Calculator\EasterCalculator;
-use WorkingDays\Model\Holiday;
-use WorkingDays\Model\HolidayType;
-use WorkingDays\Model\WorkPeriod;
+use Vesselind\WorkingDaysCalculator\Calculator\EasterCalculator;
+use Vesselind\WorkingDaysCalculator\Model\Holiday;
+use Vesselind\WorkingDaysCalculator\Model\HolidayType;
+use Vesselind\WorkingDaysCalculator\Model\WorkPeriod;
 
 /**
  * Resolves all non-working holiday days for a given WorkPeriod.
@@ -133,7 +133,7 @@ final class HolidayResolver
             [$easter->subDays(2), 'Разпети петък'],        // Good Friday
             [$easter->subDays(1), 'Велика събота'],         // Holy Saturday
             [$easter,             'Великден'],              // Easter Sunday
-            [$easter->addDays(1), 'Великденски понеделник'], // Easter Monday
+            [$easter->addDays(1), 'Велики понеделник'], // Easter Monday
         ];
 
         foreach ($easterDays as [$date, $name]) {

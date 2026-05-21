@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Model;
+namespace Vesselind\WorkingDaysCalculator\Model;
 
 final class WorkingHoursResult
 {

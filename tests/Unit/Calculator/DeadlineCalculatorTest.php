@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Tests\Unit\Calculator;
+namespace Vesselind\WorkingDaysCalculator\Tests\Unit\Calculator;
 
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
-use WorkingDays\Calculator\DeadlineCalculator;
-use WorkingDays\Calculator\WorkingDaysCalculator;
-use WorkingDays\Model\TermUnit;
+use Vesselind\WorkingDaysCalculator\Calculator\DeadlineCalculator;
+use Vesselind\WorkingDaysCalculator\Calculator\WorkingDaysCalculator;
+use Vesselind\WorkingDaysCalculator\Model\TermUnit;
 
 class DeadlineCalculatorTest extends TestCase
 {

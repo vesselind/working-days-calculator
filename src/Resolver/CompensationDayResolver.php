@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Resolver;
+namespace Vesselind\WorkingDaysCalculator\Resolver;
 
 use Carbon\CarbonImmutable;
 

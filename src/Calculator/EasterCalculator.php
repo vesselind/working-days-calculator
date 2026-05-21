@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Calculator;
+namespace Vesselind\WorkingDaysCalculator\Calculator;
 
 use Carbon\CarbonImmutable;
 
@@ -36,10 +36,12 @@ final class EasterCalculator
         $month = (int) floor(($d + $e + 114) / 31);  // Julian month (3=Mar, 4=Apr)
         $day   = ($d + $e + 114) % 31 + 1;           // Julian day
 
-        // Julian → Gregorian: add 13 days (valid 1900–2099)
+        // Julian → Gregorian correction:
+        // +13 days for years 1900–2099 (2100 is not a Gregorian leap year, so correction becomes +14)
+        $offset = ($year === 2100) ? 14 : 13;
+
         $julian = CarbonImmutable::createFromDate($year, $month, $day)->startOfDay();
 
-        return $julian->addDays(13);
+        return $julian->addDays($offset);
     }
 }
-

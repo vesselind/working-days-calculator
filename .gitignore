@@ -1,0 +1,16 @@
+vendor/
+composer.lock
+*.log
+.env*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.idea/
+/specs
+/.specify
+/.opencode
+/.github
+/.phpunit.result.cache
+/.serena
+/.vscode

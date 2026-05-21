@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Tests\Unit\Calculator;
+namespace Vesselind\WorkingDaysCalculator\Tests\Unit\Calculator;
 
 use PHPUnit\Framework\TestCase;
-use WorkingDays\Calculator\EasterCalculator;
+use Vesselind\WorkingDaysCalculator\Calculator\EasterCalculator;
 
 class EasterCalculatorTest extends TestCase
 {
@@ -25,7 +25,8 @@ class EasterCalculatorTest extends TestCase
     public function testEaster2026(): void
     {
         $easter = $this->calculator->forYear(2026);
-        $this->assertSame('2026-04-05', $easter->toDateString());
+        // Meeus/Julian: Julian March 30, 2026 + 13 days = April 12, 2026
+        $this->assertSame('2026-04-12', $easter->toDateString());
     }
 
     public function testEaster2000(): void
@@ -37,7 +38,9 @@ class EasterCalculatorTest extends TestCase
     public function testEaster2100(): void
     {
         $easter = $this->calculator->forYear(2100);
-        $this->assertSame('2100-04-05', $easter->toDateString());
+        // 2100 is not a Gregorian leap year; Julian-Gregorian difference = +14 days
+        // Julian April 18, 2100 + 14 days = May 2, 2100
+        $this->assertSame('2100-05-02', $easter->toDateString());
     }
 
     public function testThrowsForYear1999(): void
@@ -76,14 +79,14 @@ class EasterCalculatorTest extends TestCase
             2023 => '2023-04-16',
             2024 => '2024-05-05',
             2025 => '2025-04-20',
-            2026 => '2026-04-05',
+            2026 => '2026-04-12',
             2027 => '2027-05-02',
             2028 => '2028-04-16',
             2029 => '2029-04-08',
             2030 => '2030-04-28',
-            2050 => '2050-04-10',
+            2050 => '2050-04-17',
             2099 => '2099-04-12',
-            2100 => '2100-04-05',
+            2100 => '2100-05-02',
         ];
 
         foreach ($expected as $year => $expectedDate) {

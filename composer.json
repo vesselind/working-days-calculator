@@ -1,5 +1,5 @@
 {
-    "name": "bg-working-days/calculator",
+    "name": "vesselind/working-days-calculator",
     "description": "PHP library for calculating Bulgarian working days and legal deadlines",
     "type": "library",
     "license": "MIT",
@@ -12,12 +12,12 @@
     },
     "autoload": {
         "psr-4": {
-            "WorkingDays\\": "src/"
+            "Vesselind\\WorkingDaysCalculator\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "WorkingDays\\Tests\\": "tests/"
+            "Vesselind\\WorkingDaysCalculator\\Tests\\": "tests/"
         }
     }
 }

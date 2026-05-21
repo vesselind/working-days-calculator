@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Tests\Unit;
+namespace Vesselind\WorkingDaysCalculator\Tests\Unit;
 
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
-use WorkingDays\Calculator\WorkingDaysCalculator;
-use WorkingDays\Exception\InvalidDateRangeException;
-use WorkingDays\Model\WorkPeriod;
+use Vesselind\WorkingDaysCalculator\Calculator\WorkingDaysCalculator;
+use Vesselind\WorkingDaysCalculator\Exception\InvalidDateRangeException;
+use Vesselind\WorkingDaysCalculator\Model\WorkPeriod;
 
 /**
  * T035: Edge-case and validation tests.

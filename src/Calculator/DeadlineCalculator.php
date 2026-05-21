@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Calculator;
+namespace Vesselind\WorkingDaysCalculator\Calculator;
 
 use Carbon\CarbonImmutable;
-use WorkingDays\Model\Deadline;
-use WorkingDays\Model\TermUnit;
+use Vesselind\WorkingDaysCalculator\Model\Deadline;
+use Vesselind\WorkingDaysCalculator\Model\TermUnit;
 
 /**
  * Computes legal deadlines per Bulgarian Civil Procedural Code art. 60.

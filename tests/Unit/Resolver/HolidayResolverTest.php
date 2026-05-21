@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace WorkingDays\Tests\Unit\Resolver;
+namespace Vesselind\WorkingDaysCalculator\Tests\Unit\Resolver;
 
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
-use WorkingDays\Calculator\EasterCalculator;
-use WorkingDays\Model\HolidayType;
-use WorkingDays\Model\WorkPeriod;
-use WorkingDays\Resolver\CompensationDayResolver;
-use WorkingDays\Resolver\HolidayResolver;
+use Vesselind\WorkingDaysCalculator\Calculator\EasterCalculator;
+use Vesselind\WorkingDaysCalculator\Model\HolidayType;
+use Vesselind\WorkingDaysCalculator\Model\WorkPeriod;
+use Vesselind\WorkingDaysCalculator\Resolver\CompensationDayResolver;
+use Vesselind\WorkingDaysCalculator\Resolver\HolidayResolver;
 
 class HolidayResolverTest extends TestCase
 {
@@ -95,10 +95,12 @@ class HolidayResolverTest extends TestCase
 
         $dates = array_map(fn($h) => $h->date->toDateString(), $holidays);
 
-        // Jan 1, 2025 should be in the list
+        // Jan 1, 2025 is in the period and is a holiday
         $this->assertContains('2025-01-01', $dates);
-        // Dec 24, 25, 26 are in the period too
-        $this->assertContains('2024-12-24', $dates);
+        // Dec 24/25/26 are BEFORE Dec 28 so NOT in this period
+        $this->assertNotContains('2024-12-24', $dates);
+        // Verify we got at least one holiday (Jan 1 is enough)
+        $this->assertNotEmpty($holidays);
     }
 
     /**
