@@ -184,6 +184,53 @@ try {
 }
 ```
 
+### Legal Deadline Calculation (ЗЗД Art. 72 — Law of Obligations)
+
+```php
+use Vesselind\WorkingDaysCalculator\Calculator\ZzdDeadlineCalculator;
+use Vesselind\WorkingDaysCalculator\Calculator\WorkingDaysCalculator;
+use Vesselind\WorkingDaysCalculator\Model\MonthAnchor;
+use Vesselind\WorkingDaysCalculator\Model\TermUnit;
+use Carbon\CarbonImmutable;
+
+$calc = new ZzdDeadlineCalculator(new WorkingDaysCalculator());
+
+// Forward term — 1 month (start day is NOT counted per art. 72 §2)
+$deadline = $calc->calculate(new CarbonImmutable('2025-01-31'), TermUnit::Month, 1);
+echo $deadline->rawExpiry->toDateString();       // 2025-02-28 (Feb has no 31st)
+echo $deadline->resolvedExpiry->toDateString();  // first following working day if non-working
+
+// Forward term — 30 days
+$deadline = $calc->calculate(new CarbonImmutable('2025-01-01'), TermUnit::Day, 30);
+echo $deadline->rawExpiry->toDateString();       // 2025-01-31
+
+// Forward term — 2 weeks (expires on same weekday)
+$deadline = $calc->calculate(new CarbonImmutable('2025-01-01'), TermUnit::Week, 2);
+echo $deadline->rawExpiry->toDateString();       // 2025-01-15 (same weekday, 2 weeks later)
+
+// Backward term — art. 72 §3: 3 days BEFORE a known date
+// Neither the target day nor the expiry day is counted
+$deadline = $calc->calculateBackward(new CarbonImmutable('2026-01-10'), 3);
+echo $deadline->rawExpiry->toDateString();       // 2026-01-06 (Jan 7, 8, 9 = 3 days strictly between)
+echo $deadline->resolvedExpiry->toDateString();  // advanced if non-working
+
+// Month anchors — art. 72 §5
+$date = new CarbonImmutable('2025-02-10');
+echo $calc->resolveMonthAnchor($date, MonthAnchor::Beginning)->toDateString(); // 2025-02-01
+echo $calc->resolveMonthAnchor($date, MonthAnchor::Middle)->toDateString();    // 2025-02-15
+echo $calc->resolveMonthAnchor($date, MonthAnchor::End)->toDateString();       // 2025-02-28
+```
+
+> **ЗЗД art. 72 rules applied:**
+> - §1 Month terms clamp to last day of month when the target month is shorter.
+> - §1 Week terms expire on the same weekday N weeks later.
+> - §2 Day terms: the triggering event day is **not** counted.
+> - §2 Non-working last day → first following working day (*присъствен ден*).
+> - §3 Backward day terms: **neither** the target day **nor** the expiry day is counted.
+> - §5 Named anchors: *начало* = 1st, *среда* = 15th, *край* = last day of month.
+
+---
+
 ## Requirements
 
 | Requirement | Value |
@@ -201,7 +248,8 @@ try {
 - **Orthodox Easter** — Meeus/Julian algorithm (2000–2100)
 - **Government-announced days** — art. 154 §3 (constructor injection, no global state)
 - **Working hours** — configurable hours-per-day multiplier
-- **Legal deadlines** — CPC art. 60 (Day/Week/Month/Year terms with automatic advancement)
+- **Legal deadlines (CPC)** — CPC art. 60 (Day/Week/Month/Year terms with automatic advancement)
+- **Legal deadlines (ЗЗД)** — Law of Obligations art. 72: forward terms, backward day terms (§3, both endpoints excluded), named month anchors (§5 — beginning/middle/end of month)
 - **Immutable value objects** — all results are `readonly` DTOs
 - **Strict types** — `declare(strict_types=1)` in every file
 

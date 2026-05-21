@@ -136,13 +136,16 @@ final class HolidayResolver
             [$easter->addDays(1), 'Велики понеделник'], // Easter Monday
         ];
 
+        $easterDates = [];
         foreach ($easterDays as [$date, $name]) {
             $key = $date->toDateString();
             $holidayMap[$key] = new Holiday($date, $name, HolidayType::OrthodoxEaster);
+            $easterDates[]    = $date;
         }
 
-        // 3. Compensation days (based on fixed holidays only — Easter excluded)
-        $compensationDates = $this->compensationDayResolver->resolveForYear($year, $fixedDates);
+        // 3. Compensation days (based on fixed holidays; Easter dates are also blocked
+        //    so compensation days are never silently dropped by a colliding Easter holiday)
+        $compensationDates = $this->compensationDayResolver->resolveForYear($year, $fixedDates, $easterDates);
         foreach ($compensationDates as $date) {
             $key = $date->toDateString();
             // Only add if not already a fixed or Easter holiday
