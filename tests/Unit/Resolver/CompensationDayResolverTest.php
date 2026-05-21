@@ -74,6 +74,37 @@ class CompensationDayResolverTest extends TestCase
     }
 
     /**
+     * Regression: May 2027 — May 1 (Ден на труда) falls on Saturday which is ALSO
+     * Easter Saturday. Easter Sunday (May 2) must NOT trigger the Sat+Sun fixed-pair
+     * logic. Only ONE compensation day should be generated for May 1 (Ден на труда),
+     * and it must skip past Easter Monday (May 3) to land on Tuesday May 4.
+     */
+    public function testMay2027FixedHolidayOnEasterSaturdayProducesOneCompensationDay(): void
+    {
+        $fixedHolidays = $this->getFixedHolidayDatesForYear(2027);
+
+        // Easter 2027: Sat May 1, Sun May 2, Mon May 3 (Easter Monday)
+        $easterHolidays = [
+            CarbonImmutable::createFromDate(2027, 5, 1)->startOfDay(), // Easter Saturday
+            CarbonImmutable::createFromDate(2027, 5, 2)->startOfDay(), // Easter Sunday
+            CarbonImmutable::createFromDate(2027, 5, 3)->startOfDay(), // Easter Monday
+        ];
+
+        $compensation = $this->resolver->resolveForYear(2027, $fixedHolidays, $easterHolidays);
+        $dates = array_map(fn(CarbonImmutable $d) => $d->toDateString(), $compensation);
+
+        // Should skip over Easter Monday (May 3) and land on Tuesday May 4
+        $this->assertContains('2027-05-04', $dates, 'Tue May 4 must be the compensation day for May 1 (Ден на труда)');
+
+        // Must NOT generate May 5 — only ONE compensation day for May 1
+        $this->assertNotContains('2027-05-05', $dates, 'May 5 must NOT be a compensation day');
+
+        // Verify exactly one May compensation day
+        $mayDates = array_filter($dates, fn(string $d) => str_starts_with($d, '2027-05'));
+        $this->assertCount(1, $mayDates, 'Exactly one compensation day in May 2027');
+    }
+
+    /**
      * Helper: returns fixed holiday CarbonImmutable dates for a given year
      * using the canonical 11-holiday list.
      *

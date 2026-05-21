@@ -17,15 +17,25 @@ final class CompensationDayResolver
      * Returns the list of compensation non-working dates for the given year.
      *
      * @param  int                $year
-     * @param  CarbonImmutable[]  $fixedHolidays  Fixed holidays only — no Easter holidays
+     * @param  CarbonImmutable[]  $fixedHolidays   Fixed holidays only
+     * @param  CarbonImmutable[]  $easterHolidays  Easter holidays — used only to block
+     *                                              slots in nextAvailableWorkingDay, NOT
+     *                                              for the Sat+Sun pair detection logic
      * @return CarbonImmutable[]
      */
-    public function resolveForYear(int $year, array $fixedHolidays): array
+    public function resolveForYear(int $year, array $fixedHolidays, array $easterHolidays = []): array
     {
-        // Build a set of fixed holiday date strings for quick lookup
+        // $fixedSet: only fixed holidays — drives the Sat+Sun pair detection logic
         $fixedSet = [];
         foreach ($fixedHolidays as $holiday) {
             $fixedSet[$holiday->toDateString()] = true;
+        }
+
+        // $blockedSet: all non-working dates that must be skipped when finding a
+        // compensation slot (fixed + Easter + already-assigned compensation days)
+        $blockedSet = $fixedSet;
+        foreach ($easterHolidays as $holiday) {
+            $blockedSet[$holiday->toDateString()] = true;
         }
 
         $compensationSet  = []; // indexed by date string to prevent duplicates
@@ -57,13 +67,13 @@ final class CompensationDayResolver
                     $mon = $holiday->addDays(2); // Monday
                     $tue = $holiday->addDays(3); // Tuesday
 
-                    $mon = $this->resolveCompensationDay($mon, $fixedSet, $compensationSet);
+                    $mon = $this->resolveCompensationDay($mon, $blockedSet, $compensationSet);
                     if (!isset($compensationSet[$mon->toDateString()])) {
                         $compensationSet[$mon->toDateString()] = true;
                         $compensationDays[] = $mon;
                     }
 
-                    $tue = $this->resolveCompensationDay($tue, $fixedSet, $compensationSet);
+                    $tue = $this->resolveCompensationDay($tue, $blockedSet, $compensationSet);
                     if (!isset($compensationSet[$tue->toDateString()])) {
                         $compensationSet[$tue->toDateString()] = true;
                         $compensationDays[] = $tue;
@@ -73,7 +83,7 @@ final class CompensationDayResolver
                     $processed[$nextDayKey]              = true;
                 } else {
                     // Saturday alone → next available working day
-                    $comp = $this->nextAvailableWorkingDay($holiday->addDay(), $fixedSet, $compensationSet);
+                    $comp = $this->nextAvailableWorkingDay($holiday->addDay(), $blockedSet, $compensationSet);
                     if (!isset($compensationSet[$comp->toDateString()])) {
                         $compensationSet[$comp->toDateString()] = true;
                         $compensationDays[] = $comp;
@@ -82,7 +92,7 @@ final class CompensationDayResolver
                 }
             } elseif ($holiday->isSunday()) {
                 // Sunday → next available working day
-                $comp = $this->nextAvailableWorkingDay($holiday->addDay(), $fixedSet, $compensationSet);
+                $comp = $this->nextAvailableWorkingDay($holiday->addDay(), $blockedSet, $compensationSet);
                 if (!isset($compensationSet[$comp->toDateString()])) {
                     $compensationSet[$comp->toDateString()] = true;
                     $compensationDays[] = $comp;
@@ -101,17 +111,17 @@ final class CompensationDayResolver
     /**
      * Finds the next available working day from $candidate:
      * - not Saturday, not Sunday
-     * - not in $fixedSet
+     * - not in $blockedSet (fixed + Easter holidays)
      * - not already in $compensationSet
      */
     private function nextAvailableWorkingDay(
         CarbonImmutable $candidate,
-        array $fixedSet,
+        array $blockedSet,
         array $compensationSet
     ): CarbonImmutable {
         while (
             $candidate->isWeekend()
-            || isset($fixedSet[$candidate->toDateString()])
+            || isset($blockedSet[$candidate->toDateString()])
             || isset($compensationSet[$candidate->toDateString()])
         ) {
             $candidate = $candidate->addDay();
@@ -122,14 +132,14 @@ final class CompensationDayResolver
 
     /**
      * Resolves a specific target compensation day (Mon/Tue in Sat+Sun pair),
-     * advancing if it is blocked by a fixed holiday or already assigned compensation day.
+     * advancing if it is blocked by a fixed/Easter holiday or already assigned compensation day.
      */
     private function resolveCompensationDay(
         CarbonImmutable $candidate,
-        array $fixedSet,
+        array $blockedSet,
         array $compensationSet
     ): CarbonImmutable {
-        return $this->nextAvailableWorkingDay($candidate, $fixedSet, $compensationSet);
+        return $this->nextAvailableWorkingDay($candidate, $blockedSet, $compensationSet);
     }
 }
 
